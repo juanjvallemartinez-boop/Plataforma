@@ -1,0 +1,19 @@
+services:
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: unless-stopped
+    # Sin "ports": se accede por https://portainer.aceblack.es (NPM)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # Permite gestionar Docker
+      - portainer_data:/data
+    networks:
+      - proxy
+
+volumes:
+  portainer_data:
+    external: true
+
+networks:
+  proxy:
+    external: true

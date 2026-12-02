@@ -1,0 +1,45 @@
+services:
+  osticket-db:
+    image: mariadb:10.11
+    container_name: osticket-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - osticket_db:/var/lib/mysql
+    networks:
+      - osticket-interna         # la base de datos NO está en la red del proxy
+
+  osticket:
+    image: devinsolutions/osticket:latest
+    container_name: osticket
+    restart: unless-stopped
+    depends_on:
+      - osticket-db
+    environment:
+      MYSQL_HOST: osticket-db
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      INSTALL_SECRET: ${INSTALL_SECRET}
+      INSTALL_NAME: ${INSTALL_NAME}
+      INSTALL_EMAIL: ${INSTALL_EMAIL}
+      ADMIN_FIRSTNAME: ${ADMIN_FIRSTNAME}
+      ADMIN_LASTNAME: ${ADMIN_LASTNAME}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    networks:
+      - proxy
+      - osticket-interna
+
+volumes:
+  osticket_db:
+
+networks:
+  proxy:
+    external: true
+  osticket-interna:
